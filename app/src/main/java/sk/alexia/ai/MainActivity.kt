@@ -1973,7 +1973,7 @@ private fun LoraObrazovka(spat: () -> Unit) {
     val zamknute = cezPc && !PcSpojenie.pripojene
     val adr = ChatJadro.nastavenia.vzdialenaAdresa; val pin = ChatJadro.nastavenia.vzdialenyPin
 
-    var zaklady by remember(kat) { mutableStateOf(if (cezPc) emptyList() else LoraKatalog.ZAKLADY.filter { it.kat == "chat" }.map { it.nazov }) }
+    var zaklady by remember(kat) { mutableStateOf<List<String>>(if (cezPc) emptyList() else LoraKatalog.ZAKLADY.filter { it.kat == "chat" }.map { it.nazov }) }
     var zaklad by remember(kat) { mutableStateOf(if (cezPc) "" else "Qwen3 4B 2507") }
     var zoznam by remember(kat) { mutableStateOf<List<LoraPolozka>?>(null) }
     var moje by remember(kat) { mutableStateOf<List<MojaLora>>(emptyList()) }

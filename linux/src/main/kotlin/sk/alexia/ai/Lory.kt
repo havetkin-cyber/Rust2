@@ -94,7 +94,7 @@ object Lory {
     fun nacitajVydane(): Set<String>? = runCatching {
         val c = java.net.URL("https://api.github.com/repos/havetkin-cyber/Rust2/releases/tags/alexia-adapter").openConnection() as java.net.HttpURLConnection
         c.connectTimeout = 8000; c.readTimeout = 8000; c.setRequestProperty("Accept", "application/vnd.github+json")
-        if (c.responseCode == 404) emptySet() else Regex("\"name\"\s*:\s*\"([^\"]+\.gguf)\"").findAll(c.inputStream.bufferedReader().readText()).map { it.groupValues[1] }.toSet()
+        if (c.responseCode == 404) emptySet() else Regex("\"name\"\\s*:\\s*\"([^\"]+\\.gguf)\"").findAll(c.inputStream.bufferedReader().readText()).map { it.groupValues[1] }.toSet()
     }.getOrNull().also { if (it != null) alexiaVydane = it }
 
     private fun alexiaNesedi(meno: String, model: String?) = ALEXIA.any { it.subor == meno } && ALEXIA.none { it.subor == meno && model?.lowercase()?.contains(it.kluc) == true }

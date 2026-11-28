@@ -2299,6 +2299,23 @@ private fun LoraObrazovka(spat: () -> Unit) {
             Karta {
                 Text(T("lora_info_$kat"), color = Farby.tlmene, fontSize = 13.sp)
             }
+            if (kat == "chat") Sekcia(T("lora_alexia")) {
+                Text(T("lora_alexia_info"), color = Farby.tlmene, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+                Lory.ALEXIA.forEach { a ->
+                    val ma = remember(ver, priebeh) { File(Lory.priecinok("chat"), a.subor).isFile }
+                    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(a.model, color = Farby.text, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        if (ma) Text(T("lora_alexia_ma"), color = Farby.zelena, fontSize = 12.sp)
+                        else GradientTlacidlo(T("stiahnut"), Icons.Default.Download, enabled = priebeh == null) {
+                            priebeh = 0f
+                            thread {
+                                val r = runCatching { Modely.stiahni(a.url, { x -> Platforma.naHlavnom { priebeh = x } }, { false }, Lory.priecinok("chat"), true) }
+                                Platforma.naHlavnom { hotovo(r.getOrNull(), r.exceptionOrNull()) }
+                            }
+                        }
+                    }
+                }
+            }
             // zoznam LoRA v kategórii
             Sekcia(T("lora_moje")) {
                 if (subory.isEmpty()) Text(T("lora_prazdne"), color = Farby.tlmene, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))

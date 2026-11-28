@@ -40,8 +40,10 @@ object Lory {
     fun nastavSilu(meno: String, s: Float) { sily[meno] = s; if (vyber.containsKey(meno)) vyber[meno] = s; uloz() }
     fun zmaz(f: File) { vyber.remove(f.name); f.delete(); uloz() }
 
-    fun pole(): Pair<Array<String>, FloatArray> {
-        val a = vyber.mapNotNull { (n, s) -> File(priecinok(), n).takeIf { it.isFile }?.let { it.path to s } }
+    /** zapnuté LoRA + Alexia adaptér, ak patrí k načítanému modelu */
+    fun pole(model: String? = ChatJadro.nacitanyModel()): Pair<Array<String>, FloatArray> {
+        val a = vyber.mapNotNull { (n, s) -> File(priecinok(), n).takeIf { it.isFile }?.let { it.path to s } } +
+            listOfNotNull(model?.let { AlexiaAdapter.pre(it) }?.let { it.path to 1f })
         return a.map { it.first }.toTypedArray() to a.map { it.second }.toFloatArray()
     }
 }

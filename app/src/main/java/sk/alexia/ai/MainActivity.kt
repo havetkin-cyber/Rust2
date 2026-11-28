@@ -652,6 +652,30 @@ private fun ModelyObrazovka(naLory: () -> Unit, spat: () -> Unit) {
                 }
             }
 
+            if (jeOtvorena("mod_odpor")) items(AlexiaAdapter.zoznam) { a ->
+                var uz by remember(priebeh) { mutableStateOf(AlexiaAdapter.ma(c, a)) }
+                Karta {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(T("alexia_adapter", a.model), color = Farby.text, fontWeight = FontWeight.SemiBold)
+                            Text(T("alexia_adapter_info"), color = Farby.tlmene, fontSize = 12.sp)
+                        }
+                        if (uz) Icon(Icons.Default.DownloadDone, null, tint = Farby.zelena)
+                        else GradientTlacidlo(stringResource(R.string.stiahnut), Icons.Default.Download, enabled = priebeh == null) {
+                            priebeh = 0f; cinnost = textStahujem; zrusit = false
+                            thread {
+                                val r = runCatching { Modely.stiahni(c, a.url, { p -> priebeh = p }, { zrusit }, AlexiaAdapter.priecinok(c)) }
+                                (c as ComponentActivity).runOnUiThread {
+                                    priebeh = null; uz = AlexiaAdapter.ma(c, a)
+                                    r.exceptionOrNull()?.let { e -> if (e !is InterruptedException) Toast.makeText(c, "$chybaPrefix: ${e.message}", Toast.LENGTH_LONG).show() }
+                                    if (r.isSuccess) j.pouziLory()
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             item {
                 Sekcia(stringResource(R.string.modely_vlastny), ikona = Icons.Default.Link) {
                     OutlinedTextField(

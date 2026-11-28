@@ -540,7 +540,7 @@ object ChatJadro {
     /** LoRA adaptéry pre chatový model (kategória „chat“); chyba sa ukáže raz */
     private var poslednaChybaLory = ""
     private fun nastavLoryChatu(h: Long) {
-        val (c, s) = Lory.pole("chat")
+        val (c, s) = Lory.poleChatu(nacitany)
         val e = runCatching { Llama.nastavLory(h, c, s) }.getOrElse { it.message ?: "" }
         if (e.isNotBlank() && e != poslednaChybaLory) Platforma.naHlavnom { Platforma.oznam("⚠ " + e.trim()) }
         poslednaChybaLory = e

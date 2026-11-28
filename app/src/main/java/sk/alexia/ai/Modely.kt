@@ -120,3 +120,20 @@ object Modely {
 
     fun velkost(f: File): String = f.length().let { if (it > 1_000_000_000) "%.2f GB".format(it / 1e9) else "%d MB".format(it / 1_000_000) }
 }
+
+/** Alexia adaptéry – vlastné LoRA (slovenčina + osobnosť Alexie), vydanie „alexia-adapter“ na GitHube Rust2.
+ *  kluc = časť mena GGUF súboru modelu, ku ktorému adaptér patrí; použije sa len pri tom modeli. */
+object AlexiaAdapter {
+    data class Adapter(val model: String, val kluc: String, val url: String) { val subor get() = url.substringAfterLast('/') }
+    val zoznam = listOf(
+        Adapter("Qwen2.5 3B", "qwen2.5-3b-instruct", "https://github.com/havetkin-cyber/Rust2/releases/download/alexia-adapter/alexia-qwen2.5-3b-instruct-lora.gguf"),
+    )
+    fun priecinok(c: Context) = File(c.filesDir, "lora_chat").apply { mkdirs() }
+    fun ma(c: Context, a: Adapter) = File(priecinok(c), a.subor).isFile
+    /** stiahnutý adaptér pre tento model, alebo null */
+    fun pre(c: Context, model: String): File? = pre(model)
+    fun pre(model: String): File? {
+        val m = File(model).name.lowercase()
+        return zoznam.firstOrNull { m.contains(it.kluc) }?.let { File(File(Platforma.priecinok, "lora_chat"), it.subor) }?.takeIf { it.isFile }
+    }
+}

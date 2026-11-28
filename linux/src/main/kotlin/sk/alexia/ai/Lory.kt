@@ -71,4 +71,16 @@ object Lory {
     fun pole(k: String): Pair<Array<String>, FloatArray> = aktivne(k).let { a -> a.map { it.first }.toTypedArray() to a.map { it.second }.toFloatArray() }
 
     fun pridany() { verzia++ }
+
+    /** Alexia adaptéry – vlastné LoRA (slovenčina + osobnosť Alexie), vydanie „alexia-adapter“ na GitHube Rust2.
+     *  kluc = časť mena GGUF súboru modelu, ku ktorému adaptér patrí. Zapne sa len pri tom modeli. */
+    data class AlexiaAdapter(val model: String, val kluc: String, val url: String) { val subor get() = url.substringAfterLast('/') }
+    val ALEXIA = listOf(
+        AlexiaAdapter("Qwen2.5 3B", "qwen2.5-3b-instruct", "https://github.com/havetkin-cyber/Rust2/releases/download/alexia-adapter/alexia-qwen2.5-3b-instruct-lora.gguf"),
+    )
+    private fun alexiaNesedi(meno: String, model: String?) = ALEXIA.any { it.subor == meno } && ALEXIA.none { it.subor == meno && model?.lowercase()?.contains(it.kluc) == true }
+
+    /** LoRA pre chat bez Alexia adaptérov iného modelu */
+    fun poleChatu(model: String?): Pair<Array<String>, FloatArray> =
+        aktivne("chat").filterNot { alexiaNesedi(File(it.first).name, model?.let { m -> File(m).name }) }.let { a -> a.map { it.first }.toTypedArray() to a.map { it.second }.toFloatArray() }
 }

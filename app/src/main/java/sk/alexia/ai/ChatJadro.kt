@@ -98,7 +98,7 @@ object ChatJadro {
             if (h != 0L) { Llama.uvolni(h); h = 0L }
             val novy = Llama.nacitaj(cesta, ctx, vl)
             val chybaText = if (novy == 0L) Llama.chyba() else ""
-            if (novy != 0L) { nastavVzorkovanie(novy); Lory.pole().let { (c, sl) -> if (c.isNotEmpty()) Llama.nastavLory(novy, c, sl).let { e -> if (e.isNotBlank()) android.util.Log.w("lora", e) } } }
+            if (novy != 0L) { nastavVzorkovanie(novy); Lory.pole(cesta).let { (c, sl) -> if (c.isNotEmpty()) Llama.nastavLory(novy, c, sl).let { e -> if (e.isNotBlank()) android.util.Log.w("lora", e); hlavne.post { chybaLory = e } } } }
             val popis = if (novy != 0L) Llama.popis(novy) else ""
             h = novy
             hlavne.post {
@@ -127,6 +127,8 @@ object ChatJadro {
         Llama.vzorkovanie(handle, nastavenia.teplota, 0.9f, 40, 0.05f, 1.1f)
 
     fun aktualizujVzorkovanie() { vlakno.execute { if (h != 0L) nastavVzorkovanie(h) } }
+
+    fun nacitanyModel(): String? = nacitany
 
     fun nazovModelu(): String = if (chatNaPc) vzdialenyModel else nacitany?.let { File(it).nameWithoutExtension } ?: ""
 

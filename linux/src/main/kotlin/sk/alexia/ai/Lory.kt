@@ -77,6 +77,7 @@ object Lory {
     data class AlexiaAdapter(val model: String, val kluc: String, val url: String) { val subor get() = url.substringAfterLast('/') }
     val ALEXIA = listOf(
         AlexiaAdapter("Qwen2.5 3B", "qwen2.5-3b-instruct", "https://github.com/havetkin-cyber/Rust2/releases/download/alexia-adapter/alexia-qwen2.5-3b-instruct-lora.gguf"),
+        AlexiaAdapter("Qwen3 8B", "qwen3-8b", "https://github.com/havetkin-cyber/Rust2/releases/download/alexia-adapter/alexia-qwen3-8b-lora.gguf"),
     )
     private fun alexiaNesedi(meno: String, model: String?) = ALEXIA.any { it.subor == meno } && ALEXIA.none { it.subor == meno && model?.lowercase()?.contains(it.kluc) == true }
 

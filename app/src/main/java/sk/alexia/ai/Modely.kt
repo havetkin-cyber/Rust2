@@ -126,8 +126,20 @@ object Modely {
 object AlexiaAdapter {
     data class Adapter(val model: String, val kluc: String, val url: String) { val subor get() = url.substringAfterLast('/') }
     val zoznam = listOf(
+        Adapter("Qwen2.5 1.5B", "qwen2.5-1.5b-instruct", "https://github.com/havetkin-cyber/Rust2/releases/download/alexia-adapter/alexia-qwen2.5-1.5b-instruct-lora.gguf"),
         Adapter("Qwen2.5 3B", "qwen2.5-3b-instruct", "https://github.com/havetkin-cyber/Rust2/releases/download/alexia-adapter/alexia-qwen2.5-3b-instruct-lora.gguf"),
+        Adapter("Llama 3.2 3B", "llama-3.2-3b-instruct", "https://github.com/havetkin-cyber/Rust2/releases/download/alexia-adapter/alexia-llama-3.2-3b-instruct-lora.gguf"),
+        Adapter("Qwen3 4B Instruct 2507", "qwen3-4b-instruct-2507", "https://github.com/havetkin-cyber/Rust2/releases/download/alexia-adapter/alexia-qwen3-4b-instruct-2507-lora.gguf"),
+        Adapter("Gemma 3 4B", "gemma-3-4b-it", "https://github.com/havetkin-cyber/Rust2/releases/download/alexia-adapter/alexia-gemma-3-4b-it-lora.gguf"),
+        Adapter("Phi-4 mini", "phi-4-mini-instruct", "https://github.com/havetkin-cyber/Rust2/releases/download/alexia-adapter/alexia-phi-4-mini-instruct-lora.gguf"),
     )
+    /** mená adaptérov už vydaných na GitHube (null = zatiaľ nezistené) */
+    @Volatile var vydane: Set<String>? = null
+    fun nacitajVydane(): Set<String>? = runCatching {
+        val c = java.net.URL("https://api.github.com/repos/havetkin-cyber/Rust2/releases/tags/alexia-adapter").openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 8000; c.readTimeout = 8000; c.setRequestProperty("Accept", "application/vnd.github+json")
+        if (c.responseCode == 404) emptySet() else Regex("\"name\"\\s*:\\s*\"([^\"]+\\.gguf)\"").findAll(c.inputStream.bufferedReader().readText()).map { it.groupValues[1] }.toSet()
+    }.getOrNull().also { if (it != null) vydane = it }
     fun priecinok(c: Context) = File(c.filesDir, "lora_chat").apply { mkdirs() }
     fun ma(c: Context, a: Adapter) = File(priecinok(c), a.subor).isFile
     /** stiahnutý adaptér pre tento model, alebo null */

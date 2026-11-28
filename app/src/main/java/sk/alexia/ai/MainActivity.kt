@@ -543,6 +543,8 @@ private fun Bodky() {
 
 @Composable
 private fun ModelyObrazovka(naLory: () -> Unit, spat: () -> Unit) {
+    var alexiaVydane by remember { mutableStateOf(AlexiaAdapter.vydane) }
+    LaunchedEffect(Unit) { thread { AlexiaAdapter.nacitajVydane()?.let { v -> android.os.Handler(android.os.Looper.getMainLooper()).post { alexiaVydane = v } } } }
     val c = LocalContext.current
     val j = ChatJadro
     var subory by remember { mutableStateOf(Modely.zoznam(c)) }
@@ -652,7 +654,7 @@ private fun ModelyObrazovka(naLory: () -> Unit, spat: () -> Unit) {
                 }
             }
 
-            if (jeOtvorena("mod_odpor")) items(AlexiaAdapter.zoznam) { a ->
+            if (jeOtvorena("mod_odpor")) items(AlexiaAdapter.zoznam.filter { a -> AlexiaAdapter.ma(c, a) || alexiaVydane?.contains(a.subor) == true }) { a ->
                 var uz by remember(priebeh) { mutableStateOf(AlexiaAdapter.ma(c, a)) }
                 Karta {
                     Row(verticalAlignment = Alignment.CenterVertically) {

@@ -27,6 +27,15 @@ Všetky obrazovky sú **rozbaľovacie** ako otázky a odpovede: vidno len nadpis
 - ✅🖥 **Chat so súbormi** – PDF, knihy, texty; appka nájde súvisiace úryvky a odpovedá podľa nich
 - ✅🖥 **Diktovanie** cez Whisper (offline)
 - ✅🖥 **História chatov** šifrovaná AES-256, vlastné **pozadie chatu**, jazyk odpovedí (automaticky / SK / EN)
+- ✅🖥 **Nástroje v chate** – presný **čas a dátum**, **kalkulačka** („koľko je 1234 × 5,6“, „20 % z 150“, „odmocnina z 81“),
+  **počasie** („počasie v Košiciach“, „bude zajtra pršať?“ – teraz + predpoveď na 4 dni, Open-Meteo),
+  **hľadanie** („vyhľadaj na internete …“ – Wikipédia) a **pripomienky** („pripomeň mi o 20 minút čaj“, „zajtra o 8:00 lieky“).
+  Pripomienka príde ako upozornenie – v mobile aj pri zavretej appke a po reštarte, na PC oznámenie + Alexia ju povie nahlas.
+  Na internet ide len počasie / hľadanie a len keď sa naň výslovne opýtaš; vypína sa v *Nastavenia → Nástroje v chate*.
+- ✅🖥 **Pamäť Alexie** – pamätá si ťa naprieč chatmi: „zapamätaj si, že …“, „zabudni na …“, „čo o mne vieš?“; sama si všimne
+  meno, bydlisko (použije ho pri počasí), vek a prácu. Šifrovane, len v tvojom zariadení; zoznam a mazanie v *Nastavenia → Pamäť Alexie*.
+- ✅ **Rýchlejší chat v mobile** – Flash Attention a 8-bitová pamäť rozhovoru (polovičná RAM, rýchlejšie dlhé rozhovory),
+  model beží len na výkonných jadrách procesora, pri sťahovaní z Hugging Face sa vyberie najrýchlejšia verzia pre ARM (Q4_0)
 
 **🗣 Hlas**
 - ✅🖥 Ženské hlasy **Lili** a **Ema, Nina, Sofia, Zara, Hana** (Supertonic) + **Mix** dvoch hlasov, všetko offline
@@ -50,6 +59,8 @@ Všetky obrazovky sú **rozbaľovacie** ako otázky a odpovede: vidno len nadpis
 - 🖥 **Prehrávač priamo v appke** (PC a Linux) – videá (AI video, videoklip, spev, dabing) sa prehrajú v okne Alexia AI:
   play/pauza, posúvanie, hlasitosť, tlačidlo na otvorenie v inom prehrávači. Netreba inštalovať VLC – obraz aj zvuk dekóduje ffmpeg.
 - 🖥 **Katalóg LoRA (Hugging Face)** – v sekcii LoRA (PC / Linux) aj v mobile (Modely → LoRA adaptéry) sa živo načítajú **všetky** LoRA, ktoré autori označili pre modely appky
+- ✅🖥 **Info o LoRA po kliknutí** – ťukni na LoRA v katalógu a rozbalí sa krátke info: **spúšťacie slovo** do promptu, licencia, typ
+  a popis od autora, **preložený do jazyka appky** (slovensky / anglicky, aj keď ho autor písal napr. po rusky); ďalším ťuknutím sa zbalí
   (Z-Image Turbo, FLUX.1 schnell, SD 1.5, Wan 2.2 5B, Wan 2.1 1.3B, chatové modely Qwen / Llama / Gemma / Mistral / Phi v GGUF), zoradené podľa stiahnutí,
   s hľadaním a stiahnutím jedným ťuknutím. Explicitný obsah sa vyradí, Wan 14B LoRA sa nezobrazia.
   V mobile: obrázkové a video LoRA hľadá, sťahuje a zapína PC (zamknuté, kým nie je mobil pripojený), chatové LoRA (GGUF) sa sťahujú
@@ -103,6 +114,10 @@ Všetky obrazovky sú **rozbaľovacie** ako otázky a odpovede: vidno len nadpis
   model (~160 MB) sa stiahne pri prvom použití. Wav2Lip je len na **osobné, nekomerčné** použitie. ✅ Aj z mobilu cez **Videá PC**.
 - 🖥 **Vylepšenie hocijakého videa** – doostrenie, odšumenie, farby, stabilizácia, 60 fps, AI zväčšenie na Full HD / 4K
 
+**🧠 Vždy len jedna AI v pamäti** – ✅🖥 pri prepnutí záložky (Chat, Obrázky, Videá, Prompt, Vylepšiť, Dabing) sa stará AI hneď uvoľní
+a načíta sa tá, ktorá k záložke patrí, aby sa o grafiku / RAM nebili. Obrázky a Videá si pamätajú každá svoj posledný model.
+Keď **AI píše prompt**, obrázkový / video model na chvíľu uvoľní miesto chatovému a po napísaní sa vráti.
+
 **🧩 LoRA adaptéry** (🖥)
 - Kategórie **Obrázky, Videá, Chat** – pridanie odkazom (Hugging Face, Civitai) alebo zo súboru, zapnutie a **sila**
 - LoRA musí byť pre rovnaký model (FLUX.1, FLUX.3 Klein, Wan 2.2 5B, rovnaký GGUF chatový model)
@@ -127,7 +142,9 @@ Pri chybe: *Nastavenia → Aktualizácie → Otvoriť logy* (`alexia.log`, `sd.l
 **🔄 Aktualizácie** – ✅🖥 **priamo v appke**: PC si nový balík stiahne a súbory vymení samo (aj pri zatvorení appky),
 mobil stiahne APK a nainštaluje ho (prvýkrát povoliť „Inštalovať neznáme aplikácie“, od Androidu 12 potom bez potvrdzovania).
 
-**🔒 Súkromie** – všetko beží offline v tvojom zariadení. Internet treba len na stiahnutie modelov, hlasov, ffmpeg a aktualizácií.
+**🔒 Súkromie** – všetko beží offline v tvojom zariadení. Internet treba len na stiahnutie modelov, hlasov, ffmpeg a aktualizácií,
+a pri nástrojoch v chate len vtedy, keď sa výslovne pýtaš na počasie alebo hľadanie (dá sa vypnúť). Info o LoRA sa načíta z Hugging Face
+po kliknutí; popis autora sa prekladá cez MyMemory.
 Mobil nemá prístup k tvojim súborom – fotky vyberáš cez systémový výber.
 
 ## Inštalácia na Linux / SteamOS (Legion Go S, Steam Deck…)

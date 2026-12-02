@@ -197,7 +197,12 @@ object ChatJadro {
         if (!obrazok) upravaObrazka(text)?.let { (seed, zmena) -> uprav(text.trim(), seed, zmena); return }
         val popis = if (obrazok) text.trim() else popisObrazka(text)
         if (popis != null) { nakresli(text.trim(), popis); return }
+        // pamäť a pripomienky odpovedia hneď, model netreba
+        if (!generuje) (Pamat.prikaz(text) ?: (if (nastavenia.nastroje) Nastroje.priamaOdpoved(text) else null))?.let { o ->
+            spravy += Sprava("user", text.trim()); spravy += Sprava("assistant", o); ulozChat(); Hlas.poOdpovedi(o); return
+        }
         if (generuje || stav != StavModelu.PRIPRAVENY) return
+        Pamat.vsimniSi(text)
         spravy += Sprava("user", text.trim()).apply { kontext = Dokumenty.kontextPreOtazku(text, nastavenia.kontext) }
         generuj()
     }
@@ -232,21 +237,34 @@ object ChatJadro {
         if (spravy.lastOrNull()?.rola == "user") generuj()
     }
 
+    /** nástroje (čas, výpočet, počasie, web): výsledok sa pridá k poslednej otázke; beží mimo hlavného vlákna */
+    private fun pridajNastroje(otazka: String?, odpoved: Sprava, historia: MutableList<Pair<String, String>>) {
+        if (otazka == null || !nastavenia.nastroje || historia.isEmpty()) return
+        Nastroje.stav(otazka)?.let { s -> hlavne.post { if (odpoved.text.isEmpty()) odpoved.text = s } }
+        val k = runCatching { Nastroje.kontext(otazka, nastavenia.nastrojeWeb) }.getOrNull()
+        val cakaj = java.util.concurrent.CountDownLatch(1)
+        hlavne.post { odpoved.text = ""; cakaj.countDown() }
+        cakaj.await(2, java.util.concurrent.TimeUnit.SECONDS)
+        if (k != null) { val (r, q) = historia.last(); historia[historia.lastIndex] = r to (k + "\n\n" + T("nastroj_otazka") + " " + q) }
+    }
+
     private fun generuj() {
         val bez = spravy.filter { !it.jeObrazkova }
         // úryvky z dokumentu len pri poslednej otázke
         val historia = bez.mapIndexed { i, it -> it.rola to (if (i == bez.lastIndex && it.kontext != null) it.kontext + "\n\n" + T("dok_otazka") + " " + it.text else it.text) }.toMutableList()
-        val sys = nastavenia.systemSJazykom()
+        val sys = listOf(nastavenia.systemSJazykom(), Pamat.prompt()).filter { it.isNotEmpty() }.joinToString("\n\n")
+        val otazka = bez.lastOrNull()?.takeIf { it.rola == "user" }?.text
         val odpoved = Sprava("assistant", ""); spravy += odpoved
         generuje = true; tokenovZaSekundu = 0f
         val maxTok = nastavenia.maxTokenov
         if (chatNaPc) {
             zastavitVzdialene = false
             val adr = nastavenia.vzdialenaAdresa; val pin = nastavenia.vzdialenyPin
-            val zoznam = (if (sys.isNotEmpty()) listOf("system" to sys) else emptyList()) + historia
+            val zoznam = { (if (sys.isNotEmpty()) listOf("system" to sys) else emptyList()) + historia }
             Thread {
+                pridajNastroje(otazka, odpoved, historia)
                 val zaciatok = System.nanoTime(); var kusov = 0
-                val e = Klient.chat(adr, pin, zoznam, maxTok) { t ->
+                val e = Klient.chat(adr, pin, zoznam(), maxTok) { t ->
                     kusov++
                     hlavne.post {
                         odpoved.text += t
@@ -265,6 +283,7 @@ object ChatJadro {
             return
         }
         vlakno.execute {
+            pridajNastroje(otazka, odpoved, historia)
             val zaciatok = System.nanoTime(); var tokenov = 0
             var vysledok: Int
             while (true) {
@@ -342,6 +361,9 @@ object ChatJadro {
         val m = nastavenia.aktivnyModel
         if (nacitany == null && (m == null || !File(m).exists())) { hotovo(null, T("prompt_bez_modelu")); return }
         pisePrompt = true
+        // obrázkový model ide z pamäte preč, kým chat píše prompt; potom sa chat uvoľní a obrázkový model sa vráti
+        val obrModel = ObrazkyJadro.nacitanyModel()
+        if (obrModel != null) ObrazkyJadro.uvolniPamat()
         if (nacitany == null && m != null) nacitajLokalne(m)   // načítanie beží na rovnakom vlákne – generovanie počká
         vlakno.execute {
             val e = if (h == 0L) T("prompt_bez_modelu") else {
@@ -349,7 +371,12 @@ object ChatJadro {
                 if (v == -1) Llama.chyba() else null
             }
             val vysledok = ocistiPrompt(sb.toString())
-            hlavne.post { pisePrompt = false; if (vysledok.isNotBlank()) hotovo(vysledok, "") else hotovo(null, e ?: T("prompt_nepodarilo")) }
+            if (obrModel != null && h != 0L) { Llama.uvolni(h); h = 0L }   // sme na vlákne modelu – uvoľní sa hneď
+            hlavne.post {
+                pisePrompt = false
+                if (obrModel != null) { nacitany = null; popisModelu = ""; if (stav != StavModelu.CHYBA) stav = StavModelu.ZIADNY; ObrazkyJadro.nacitaj(obrModel, uvolnitChat = false) }
+                if (vysledok.isNotBlank()) hotovo(vysledok, "") else hotovo(null, e ?: T("prompt_nepodarilo"))
+            }
         }
     }
 

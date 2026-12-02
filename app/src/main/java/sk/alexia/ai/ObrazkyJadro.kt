@@ -80,6 +80,9 @@ object ObrazkyJadro {
         }
     }
 
+    /** model v pamäti (null = žiadny) */
+    fun nacitanyModel(): String? = nacitany
+
     fun uvolniPamat() {
         if (generuje) return
         vlakno.execute { if (h != 0L) { Sd.uvolni(h); h = 0L } }

@@ -20,6 +20,9 @@ class Nastavenia(c: Context) {
     var aktualnyChat by mutableStateOf(p.getString("aktualnyChat", null))
     var autoAktualizacie by mutableStateOf(p.getBoolean("autoAktualizacie", true))
     var citatNahlas by mutableStateOf(p.getBoolean("citatNahlas", false))
+    /** nástroje v chate (čas, výpočty, počasie, web, pripomienky) */
+    var nastroje by mutableStateOf(p.getBoolean("nastroje", true))
+    var nastrojeWeb by mutableStateOf(p.getBoolean("nastrojeWeb", true))
     var hlas by mutableStateOf(p.getString("hlas", "system") ?: "system")
     var hlasRychlost by mutableFloatStateOf(p.getFloat("hlasRychlost", 1f))
     var hlasVyska by mutableFloatStateOf(p.getFloat("hlasVyska", 1f))
@@ -52,6 +55,8 @@ class Nastavenia(c: Context) {
             .putString("model", aktivnyModel)
             .putString("jazykOdpovedi", jazykOdpovedi)
             .putBoolean("citatNahlas", citatNahlas)
+            .putBoolean("nastroje", nastroje)
+            .putBoolean("nastrojeWeb", nastrojeWeb)
             .putString("hlas", hlas)
             .putFloat("hlasRychlost", hlasRychlost)
             .putFloat("hlasVyska", hlasVyska)
@@ -77,6 +82,13 @@ class Nastavenia(c: Context) {
 
     companion object {
         /** výkonné jadrá: v mobiloch býva 8 jadier, z toho 4 rýchle */
-        fun predvoleneVlakna() = Runtime.getRuntime().availableProcessors().let { if (it >= 8) 4 else maxOf(1, it - 1) }
+        fun predvoleneVlakna(): Int {
+            // len výkonné jadrá (podľa max. frekvencie) – pomalé úsporné jadrá by model brzdili
+            val f = (0 until Runtime.getRuntime().availableProcessors()).mapNotNull { i ->
+                runCatching { java.io.File("/sys/devices/system/cpu/cpu$i/cpufreq/cpuinfo_max_freq").readText().trim().toLong() }.getOrNull()
+            }
+            if (f.size >= 4) { val max = f.max(); val rychle = f.count { it >= max * 0.7 }; if (rychle in 2..8) return rychle }
+            return Runtime.getRuntime().availableProcessors().let { if (it >= 8) 4 else maxOf(1, it - 1) }
+        }
     }
 }

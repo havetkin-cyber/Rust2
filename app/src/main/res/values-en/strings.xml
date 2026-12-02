@@ -45,7 +45,7 @@
     <string name="nast_kontext_info">More memory = longer chats, but more RAM.</string>
     <string name="nast_vlakna">CPU threads: %1$d</string>
     <string name="nast_znova">Reload model with new settings</string>
-    <string name="nast_info">The app adds no rules or filters. Replies depend only on the model and your system prompt. The chat runs offline, nothing is sent anywhere.</string>
+    <string name="nast_info">The app adds no rules or filters. Replies depend only on the model and your system prompt. The chat runs offline – only weather or a search goes online, and only when you ask for it (can be turned off in Chat tools).</string>
     <string name="obrazky">Images</string>
     <string name="obr_ulozene">Saved to gallery (Pictures/Alexia AI)</string>
     <string name="obr_neulozene">Could not save the image</string>

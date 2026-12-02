@@ -1,9 +1,8 @@
 name: Test – hlas (Piper)
 on:
+  # len ručne (Actions → Run workflow), aby testy nemíňali minúty
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/test-hlas.yml']
+
 jobs:
   test:
     runs-on: ubuntu-22.04

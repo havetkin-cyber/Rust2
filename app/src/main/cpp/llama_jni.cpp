@@ -126,7 +126,18 @@ F(jlong, nacitaj)(JNIEnv* env, jobject, jstring cesta, jint nCtx, jint vlakna) {
     cp.n_ctx = (uint32_t)(trenovany > 0 ? std::min<int>(nCtx, trenovany) : nCtx);
     cp.n_batch = 512; cp.n_ubatch = 512;
     cp.n_threads = vlakna; cp.n_threads_batch = vlakna;
+#ifdef __ANDROID__
+    // mobil: Flash Attention + pamäť rozhovoru (KV) v 8 bitoch – polovičná pamäť, rýchlejšie pri dlhom rozhovore
+    cp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_ENABLED;
+    cp.type_k = GGML_TYPE_Q8_0; cp.type_v = GGML_TYPE_Q8_0;
+#endif
     llama_context* ctx = llama_init_from_model(model, cp);
+#ifdef __ANDROID__
+    if (!ctx) {   // model, ktorý to nevie – bežné nastavenie
+        cp.flash_attn_type = LLAMA_FLASH_ATTN_TYPE_AUTO; cp.type_k = GGML_TYPE_F16; cp.type_v = GGML_TYPE_F16;
+        ctx = llama_init_from_model(model, cp);
+    }
+#endif
     if (!ctx) { llama_model_free(model); g_chyba = "Na tento model nie je dosť pamäte – skús menší model alebo kratší kontext"; return 0; }
     auto* s = new Stav();
     s->model = model; s->ctx = ctx; s->vocab = llama_model_get_vocab(model);

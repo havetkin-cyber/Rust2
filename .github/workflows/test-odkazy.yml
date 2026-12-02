@@ -1,9 +1,8 @@
 name: Test – odkazy v katalógu
 on:
+  # len ručne (Actions → Run workflow), aby testy nemíňali minúty
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['linux/src/main/resources/katalog.json', 'linux/src/main/kotlin/sk/alexia/ai/ObrazkyJadro.kt', '.github/workflows/test-odkazy.yml']
+
 jobs:
   test:
     runs-on: ubuntu-latest

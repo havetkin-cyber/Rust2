@@ -1,9 +1,8 @@
 name: Test – FLUX.3 Klein
 on:
+  # len ručne (Actions → Run workflow), aby testy nemíňali minúty
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/test-klein.yml']
+
 permissions:
   contents: write
 jobs:

@@ -30,6 +30,9 @@ class Nastavenia {
     var aktualnyChat by mutableStateOf(p.getProperty("aktualnyChat"))
     var hudbaVidea by mutableStateOf(p.getProperty("hudbaVidea"))
     var citatNahlas by mutableStateOf(p.getProperty("citatNahlas") == "true")
+    /** nástroje v chate (čas, výpočty, počasie, web, pripomienky) */
+    var nastroje by mutableStateOf(p.getProperty("nastroje") != "false")
+    var nastrojeWeb by mutableStateOf(p.getProperty("nastrojeWeb") != "false")
     var hlas by mutableStateOf(p.getProperty("hlas") ?: "lili")
     /** dĺžka AI videa v sekundách a šetrenie VRAM (kodér a VAE videa v RAM) */
     var dlzkaVidea by mutableIntStateOf(p.getProperty("dlzkaVidea")?.toIntOrNull() ?: 2)
@@ -58,6 +61,9 @@ class Nastavenia {
     var mixPomer by mutableFloatStateOf(p.getProperty("mixPomer")?.toFloatOrNull() ?: 0.5f)
     var jazykOdpovedi by mutableStateOf(p.getProperty("jazykOdpovedi") ?: if (java.util.Locale.getDefault().language in setOf("sk", "cs")) "sk" else "auto")
     var aktivnyObrazkovyModel by mutableStateOf(p.getProperty("obrazkovyModel"))
+    /** posledný model záložky Obrázky a záložky Videá (pri prepnutí sa načíta ten, ktorý k záložke patrí) */
+    var posledneObrazky by mutableStateOf(p.getProperty("posledneObrazky"))
+    var posledneVideo by mutableStateOf(p.getProperty("posledneVideo"))
     var posunKlavesnica by mutableStateOf(p.getProperty("posunKlavesnica")?.let { it == "true" } ?: Klavesnica.jeSteamOS)
     var vyskaKlavesnice by mutableIntStateOf(p.getProperty("vyskaKlavesnice")?.toIntOrNull() ?: 42)
     /** pozadie chatu (kópia obrázka v priečinku appky); verzia sa zvýši pri zmene, aby sa obrázok znova načítal */
@@ -89,6 +95,8 @@ class Nastavenia {
         p.setProperty("pinServera", pinServera)
         p.setProperty("jazykOdpovedi", jazykOdpovedi)
         p.setProperty("citatNahlas", citatNahlas.toString())
+        p.setProperty("nastroje", nastroje.toString())
+        p.setProperty("nastrojeWeb", nastrojeWeb.toString())
         p.setProperty("hlas", hlas)
         p.setProperty("dlzkaVidea", dlzkaVidea.toString())
         p.setProperty("obrPomer", obrPomer)
@@ -116,6 +124,8 @@ class Nastavenia {
         p.setProperty("vzdialenyPin", vzdialenyPin)
         aktivnyModel?.let { p.setProperty("model", it) } ?: p.remove("model")
         aktivnyObrazkovyModel?.let { p.setProperty("obrazkovyModel", it) } ?: p.remove("obrazkovyModel")
+        posledneObrazky?.let { p.setProperty("posledneObrazky", it) } ?: p.remove("posledneObrazky")
+        posledneVideo?.let { p.setProperty("posledneVideo", it) } ?: p.remove("posledneVideo")
         runCatching { subor.outputStream().use { p.store(it, "Alexia AI") } }
     }
 

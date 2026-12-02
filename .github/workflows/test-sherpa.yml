@@ -1,8 +1,8 @@
 name: Test – sherpa-onnx (Supertonic)
 on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/test-sherpa.yml']
+  # len ručne (Actions → Run workflow), aby testy nemíňali minúty
+  workflow_dispatch:
+
 jobs:
   hf:
     runs-on: ubuntu-22.04

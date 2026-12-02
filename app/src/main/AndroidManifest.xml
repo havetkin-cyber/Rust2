@@ -4,6 +4,10 @@
     <!-- jediné oprávnenie: internet – stiahnutie modelov a voliteľné pripojenie k Alexia AI na PC / Legion Go S v domácej sieti (http, preto cleartext) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- pripomienky z chatu: upozornenie v čase, aj po reštarte mobilu -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- aktualizácia priamo v appke: stiahne APK a nainštaluje ho (od Androidu 12 ďalšie aktualizácie bez potvrdzovania) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
@@ -28,5 +32,10 @@
             </intent-filter>
         </activity>
         <receiver android:name=".AktualizaciaPrijimac" android:exported="false" />
+        <receiver android:name=".PripomienkaPrijimac" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

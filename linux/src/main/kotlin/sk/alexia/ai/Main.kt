@@ -87,6 +87,7 @@ fun main(args: Array<String>) {
     Platforma.presunDoDokumentov()
     spustiLog()
     ChatJadro.init()
+    PripomienkyPC.nastav()
     ObrazkyJadro.init()
     Aktualizacie.skontrolujPripravenu()
     Aktualizacie.skontroluj()
@@ -144,17 +145,19 @@ private fun Appka() {
     val snack = remember { SnackbarHostState() }
     val oznam = Platforma.oznam
     LaunchedEffect(oznam) { oznam?.let { snack.showSnackbar(it); Platforma.oznam = null } }
-    // v pamäti je vždy len jeden model: obrázky alebo chat
+    // v pamäti je vždy len jedna AI: pri prepnutí záložky sa stará hneď uvoľní a načíta sa tá, ktorá k záložke patrí
     LaunchedEffect(obrazovka) {
         when (obrazovka) {
-            Obrazovka.OBRAZKY, Obrazovka.VIDEA -> ObrazkyJadro.aktivnyModel?.let { m ->
-                // načíta sa len model, ktorý patrí do tejto záložky (obrázkový / video)
-                val s = ObrazkyJadro.aktivnaSada()
-                val patri = if (s != null) (s.video != null) == (obrazovka == Obrazovka.VIDEA) else obrazovka == Obrazovka.OBRAZKY
-                if (patri && (File(m).exists() || s?.let { ObrazkyJadro.mamSadu(it) } == true)) ObrazkyJadro.nacitaj(m)
+            Obrazovka.OBRAZKY, Obrazovka.VIDEA -> {
+                val video = obrazovka == Obrazovka.VIDEA
+                ChatJadro.uvolniPamat(); VylepsenieJadro.uvolniPamat()
+                val m = ObrazkyJadro.modelPreZalozku(video)
+                if (m != null) ObrazkyJadro.nacitaj(m)   // starý obrázkový / video model sa uvoľní pred načítaním nového
+                else if (ObrazkyJadro.nacitanyModel()?.let { ObrazkyJadro.jeVideoModel(it) != video } == true) ObrazkyJadro.uvolniPamat()
             }
-            Obrazovka.CHAT -> { ObrazkyJadro.uvolniPamat(); VylepsenieJadro.uvolniPamat(); ChatJadro.obnov() }
-            Obrazovka.VYLEPSIT -> ObrazkyJadro.uvolniPamat()
+            Obrazovka.CHAT, Obrazovka.PROMPT -> { ObrazkyJadro.uvolniPamat(); VylepsenieJadro.uvolniPamat(); ChatJadro.obnov() }
+            Obrazovka.VYLEPSIT -> { ObrazkyJadro.uvolniPamat(); ChatJadro.uvolniPamat() }
+            Obrazovka.DABING -> { ObrazkyJadro.uvolniPamat(); VylepsenieJadro.uvolniPamat() }
             else -> {}
         }
     }
@@ -964,6 +967,34 @@ private fun NastaveniaObrazovka(spat: () -> Unit) {
         PosuvnyStlpec {
             Sekcia(T("hist_karta")) { HesloKarta() }
             Sekcia(T("siet_karta")) { PrepojenieKarta() }
+            Sekcia(T("pamat_karta")) {
+                val sw = SwitchDefaults.colors(checkedTrackColor = Farby.fialova, checkedThumbColor = Color.White)
+                Row(Modifier.fillMaxWidth().clickable { Pamat.nastavZapnuta(!Pamat.zapnuta) }.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(T("pamat_zapnuta"), color = Farby.text, modifier = Modifier.weight(1f))
+                    Switch(checked = Pamat.zapnuta, onCheckedChange = { Pamat.nastavZapnuta(it) }, colors = sw)
+                }
+                Text(T("pamat_info"), color = Farby.tlmene, fontSize = 12.sp)
+                LaunchedEffect(Unit) { Pamat.nacitaj() }
+                Pamat.fakty.toList().forEach { f ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("• $f", color = Farby.text, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { Pamat.zmaz(f) }) { Text("✕", color = Farby.cervena) }
+                    }
+                }
+                if (Pamat.fakty.isNotEmpty()) TextButton(onClick = { Pamat.zmazVsetko() }) { Text(T("pamat_zmaz_vsetko"), color = Farby.cervena) }
+            }
+            Sekcia(T("nastroje_karta")) {
+                val sw = SwitchDefaults.colors(checkedTrackColor = Farby.fialova, checkedThumbColor = Color.White)
+                Row(Modifier.fillMaxWidth().clickable { n.nastroje = !n.nastroje; n.uloz() }.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(T("nastroje_zapnute"), color = Farby.text, modifier = Modifier.weight(1f))
+                    Switch(checked = n.nastroje, onCheckedChange = { n.nastroje = it; n.uloz() }, colors = sw)
+                }
+                Row(Modifier.fillMaxWidth().clickable { n.nastrojeWeb = !n.nastrojeWeb; n.uloz() }, verticalAlignment = Alignment.CenterVertically) {
+                    Text(T("nastroje_web"), color = if (n.nastroje) Farby.text else Farby.tlmene, modifier = Modifier.weight(1f))
+                    Switch(checked = n.nastrojeWeb, enabled = n.nastroje, onCheckedChange = { n.nastrojeWeb = it; n.uloz() }, colors = sw)
+                }
+                Text(T("nastroje_info"), color = Farby.tlmene, fontSize = 12.sp)
+            }
             Sekcia(T("hlas_karta")) {
                 Text(T("hlas_jazyk"), color = Farby.text, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -2303,12 +2334,14 @@ private fun LoraObrazovka(spat: () -> Unit) {
                 Text(T("lora_alexia_info"), color = Farby.tlmene, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
                 var vydane by remember { mutableStateOf(Lory.alexiaVydane) }
                 LaunchedEffect(Unit) { thread { Lory.nacitajVydane()?.let { v -> Platforma.naHlavnom { vydane = v } } } }
-                Lory.ALEXIA.forEach { a ->
+                // len hotové adaptéry: vydané na GitHube alebo už stiahnuté (neučené modely sa neukazujú)
+                val hotove = Lory.ALEXIA.filter { a -> File(Lory.priecinok("chat"), a.subor).isFile || vydane?.contains(a.subor) == true }
+                if (hotove.isEmpty()) Text(T("lora_alexia_ziadny"), color = Farby.tlmene, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+                hotove.forEach { a ->
                     val ma = remember(ver, priebeh) { File(Lory.priecinok("chat"), a.subor).isFile }
                     Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(a.model, color = Farby.text, fontSize = 14.sp, modifier = Modifier.weight(1f))
                         if (ma) Text(T("lora_alexia_ma"), color = Farby.zelena, fontSize = 12.sp)
-                        else if (vydane?.contains(a.subor) == false) Text(T("lora_alexia_caka"), color = Farby.tlmene, fontSize = 12.sp)
                         else GradientTlacidlo(T("stiahnut"), Icons.Default.Download, enabled = priebeh == null) {
                             priebeh = 0f
                             thread {

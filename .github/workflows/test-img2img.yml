@@ -1,10 +1,8 @@
 name: Test – úprava cez seed (img2img, Z-Image)
 
 on:
+  # len ručne (Actions → Run workflow), aby testy nemíňali minúty
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['test/img2img/**', '.github/workflows/test-img2img.yml']
 
 permissions:
   contents: write

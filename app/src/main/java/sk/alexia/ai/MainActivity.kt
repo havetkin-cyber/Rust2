@@ -65,6 +65,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         ChatJadro.init(this)
+        // pripomienky z chatu: Android budík + povolenie upozornení pri prvej pripomienke
+        PripomienkaPrijimac.nastav(this)
+        val aktivita = java.lang.ref.WeakReference(this)
+        val planovac = Nastroje.naplanuj
+        Nastroje.naplanuj = { c, t -> aktivita.get()?.let { a -> runCatching { PripomienkaPrijimac.povolenie(a) } }; planovac?.invoke(c, t) }
+        Pripomienky.obnov()
         ObrazkyJadro.init(this)
         Aktualizacie.skontroluj(this)
         setContent { AlexiaTema { Appka() } }
@@ -82,9 +88,11 @@ private fun Appka() {
     // v pamäti je vždy len jeden model: obrázky, vylepšenie alebo chat
     LaunchedEffect(obrazovka) {
         when (obrazovka) {
-            Obrazovka.OBRAZKY -> { VylepsenieJadro.uvolniPamat(); ObrazkyJadro.aktivnyModel?.let { if (File(it).exists()) ObrazkyJadro.nacitaj(it) } }
+            // v pamäti je vždy len jedna AI: stará sa hneď uvoľní, načíta sa tá, ktorá patrí k záložke
+            Obrazovka.OBRAZKY -> { VylepsenieJadro.uvolniPamat(); ChatJadro.uvolniPamat(); ObrazkyJadro.aktivnyModel?.let { if (File(it).exists()) ObrazkyJadro.nacitaj(it) } }
             Obrazovka.CHAT -> { ObrazkyJadro.uvolniPamat(); VylepsenieJadro.uvolniPamat(); ChatJadro.obnov() }
-            Obrazovka.VYLEPSIT -> ObrazkyJadro.uvolniPamat()
+            Obrazovka.VYLEPSIT -> { ObrazkyJadro.uvolniPamat(); ChatJadro.uvolniPamat() }
+            Obrazovka.VIDEA_PC -> { ObrazkyJadro.uvolniPamat(); VylepsenieJadro.uvolniPamat(); ChatJadro.uvolniPamat() }   // videá robí PC
             else -> {}
         }
     }
@@ -717,6 +725,34 @@ private fun NastaveniaObrazovka(spat: () -> Unit) {
         Hlavicka(stringResource(R.string.nastavenia), spat = spat)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Sekcia(T("siet_karta_m")) { PrepojenieKarta() }
+            Sekcia(T("pamat_karta")) {
+                val sw = SwitchDefaults.colors(checkedTrackColor = Farby.fialova, checkedThumbColor = Color.White)
+                Row(Modifier.fillMaxWidth().clickable { Pamat.nastavZapnuta(!Pamat.zapnuta) }.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(T("pamat_zapnuta"), color = Farby.text, modifier = Modifier.weight(1f))
+                    Switch(checked = Pamat.zapnuta, onCheckedChange = { Pamat.nastavZapnuta(it) }, colors = sw)
+                }
+                Text(T("pamat_info"), color = Farby.tlmene, fontSize = 12.sp)
+                LaunchedEffect(Unit) { Pamat.nacitaj() }
+                Pamat.fakty.toList().forEach { f ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("• $f", color = Farby.text, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { Pamat.zmaz(f) }) { Text("✕", color = Farby.cervena) }
+                    }
+                }
+                if (Pamat.fakty.isNotEmpty()) TextButton(onClick = { Pamat.zmazVsetko() }) { Text(T("pamat_zmaz_vsetko"), color = Farby.cervena) }
+            }
+            Sekcia(T("nastroje_karta")) {
+                val sw = SwitchDefaults.colors(checkedTrackColor = Farby.fialova, checkedThumbColor = Color.White)
+                Row(Modifier.fillMaxWidth().clickable { n.nastroje = !n.nastroje; n.uloz() }.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(T("nastroje_zapnute"), color = Farby.text, modifier = Modifier.weight(1f))
+                    Switch(checked = n.nastroje, onCheckedChange = { n.nastroje = it; n.uloz() }, colors = sw)
+                }
+                Row(Modifier.fillMaxWidth().clickable { n.nastrojeWeb = !n.nastrojeWeb; n.uloz() }, verticalAlignment = Alignment.CenterVertically) {
+                    Text(T("nastroje_web"), color = if (n.nastroje) Farby.text else Farby.tlmene, modifier = Modifier.weight(1f))
+                    Switch(checked = n.nastrojeWeb, enabled = n.nastroje, onCheckedChange = { n.nastrojeWeb = it; n.uloz() }, colors = sw)
+                }
+                Text(T("nastroje_info"), color = Farby.tlmene, fontSize = 12.sp)
+            }
             Sekcia(T("hlas_karta")) {
                 Text(T("hlas_jazyk"), color = Farby.text, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

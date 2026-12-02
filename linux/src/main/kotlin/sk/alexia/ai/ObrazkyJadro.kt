@@ -164,6 +164,7 @@ object ObrazkyJadro {
         val kluc = "$setrit|${tae?.name}"
         if (nacitany == cesta && nacitaneSetrenie == kluc && (stav == StavModelu.PRIPRAVENY || stav == StavModelu.NACITAVA)) return
         aktivnyModel = cesta
+        ChatJadro.nastavenia.let { n -> if (sadaV?.video != null) n.posledneVideo = cesta else n.posledneObrazky = cesta; n.uloz() }
         if (uvolnitChat) ChatJadro.uvolniPamat()
         stav = StavModelu.NACITAVA; chyba = ""
         val vl = ChatJadro.nastavenia.vlakna
@@ -186,6 +187,19 @@ object ObrazkyJadro {
                 if (novy != 0L) { stav = StavModelu.PRIPRAVENY; nacitany = cesta; nacitaneSetrenie = kluc }
                 else { stav = StavModelu.CHYBA; nacitany = null; chyba = e }
             }
+        }
+    }
+
+    /** model v pamäti (null = žiadny) */
+    fun nacitanyModel(): String? = nacitany
+
+    fun jeVideoModel(cesta: String) = Katalog.obrazky.find { "sada:" + it.id == cesta }?.video != null
+
+    /** model, ktorý patrí do záložky Obrázky / Videá: aktívny, inak posledný použitý v tej záložke */
+    fun modelPreZalozku(video: Boolean): String? {
+        val n = ChatJadro.nastavenia
+        return listOfNotNull(aktivnyModel, if (video) n.posledneVideo else n.posledneObrazky).firstOrNull { c ->
+            jeVideoModel(c) == video && (File(c).exists() || Katalog.obrazky.find { "sada:" + it.id == c }?.let { mamSadu(it) } == true)
         }
     }
 

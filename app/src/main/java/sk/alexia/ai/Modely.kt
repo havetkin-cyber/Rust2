@@ -85,7 +85,7 @@ object Modely {
 
     /**
      * Odkaz z Hugging Face prerobí na priamy súbor: …/blob/… → …/resolve/…, bez ?download=true;
-     * odkaz na celý repozitár → vyberie GGUF (najradšej Q4_K_M, potom Q4_0, inak najmenší).
+     * odkaz na celý repozitár → vyberie GGUF (najradšej Q4_0, potom Q4_K_M, inak najmenší).
      */
     fun upravOdkaz(o: String): String {
         var u = o.trim().substringBefore('?').substringBefore('#')
@@ -104,7 +104,8 @@ object Modely {
             .map { it.optString("path") to it.optLong("size") }
             .filter { !Regex("-\\d{5}-of-\\d{5}").containsMatchIn(it.first) }
         if (ggufy.isEmpty()) throw IllegalStateException("V repozitári $repo nie je žiadny GGUF model")
-        val vyber = ggufy.firstOrNull { it.first.contains("Q4_K_M", true) } ?: ggufy.firstOrNull { it.first.contains("Q4_0", true) } ?: ggufy.minBy { it.second }
+        // mobil: Q4_0 je na ARM najrýchlejší (llama.cpp ho preskladá pre rýchle jadrá KleidiAI / i8mm)
+        val vyber = ggufy.firstOrNull { it.first.contains("Q4_0", true) } ?: ggufy.firstOrNull { it.first.contains("Q4_K_M", true) } ?: ggufy.minBy { it.second }
         return "https://huggingface.co/$repo/resolve/main/${vyber.first}"
     }
 

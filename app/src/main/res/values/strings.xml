@@ -45,7 +45,7 @@
     <string name="nast_kontext_info">Väčšia pamäť = dlhšie rozhovory, ale viac RAM.</string>
     <string name="nast_vlakna">Vlákna procesora: %1$d</string>
     <string name="nast_znova">Načítať model s novými nastaveniami</string>
-    <string name="nast_info">Appka nepridáva žiadne pravidlá ani filtre. Ako odpovedá, určuje len model a tvoj systémový prompt. Chat beží offline, nič sa nikam neposiela.</string>
+    <string name="nast_info">Appka nepridáva žiadne pravidlá ani filtre. Ako odpovedá, určuje len model a tvoj systémový prompt. Chat beží offline – na internet ide len počasie alebo hľadanie, keď sa naň výslovne opýtaš (dá sa vypnúť v Nástrojoch v chate).</string>
     <string name="obrazky">Obrázky</string>
     <string name="obr_ulozene">Uložené do galérie (Obrázky/Alexia AI)</string>
     <string name="obr_neulozene">Obrázok sa nepodarilo uložiť</string>

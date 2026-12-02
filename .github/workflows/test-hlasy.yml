@@ -1,9 +1,8 @@
 name: Test – porovnanie slovenských hlasov
 on:
+  # len ručne (Actions → Run workflow), aby testy nemíňali minúty
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/test-hlasy.yml', 'test/hlasy/**']
+
 permissions:
   contents: write
 jobs:

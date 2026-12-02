@@ -1,9 +1,8 @@
 name: Test – MuseTalk (pery podľa hlasu)
 on:
+  # len ručne (Actions → Run workflow), aby testy nemíňali minúty
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/test-musetalk.yml']
+
 permissions:
   contents: write
 jobs:

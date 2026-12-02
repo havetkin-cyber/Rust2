@@ -228,6 +228,9 @@ object ChatJadro {
         if (nacitany == null && (nastavenia.aktivnyModel == null || !File(nastavenia.aktivnyModel!!).exists())) { hotovo(null, T("prompt_bez_modelu")); return }
         if (generuje) { hotovo(null, T("prompt_chat_pise")); return }
         pisePrompt = true
+        // grafika patrí vždy len jednej AI: obrázkový / video model ide preč, kým chat píše prompt, potom sa vráti
+        val obrModel = ObrazkyJadro.nacitanyModel()
+        if (obrModel != null) ObrazkyJadro.uvolniPamat()
         obnov()   // model sa načíta, ak bol uvoľnený (beží na rovnakom vlákne, takže generovanie počká)
         Thread {
             val sb = StringBuilder()
@@ -238,7 +241,8 @@ object ChatJadro {
             Platforma.naHlavnom {
                 pisePrompt = false
                 // grafika patrí obrázkovému modelu – chatový model ide preč (inak Klein/FLUX nemá miesto na textový kodér)
-                uvolniPamat()
+                uvolniPamat(pockat = true)
+                obrModel?.let { ObrazkyJadro.nacitaj(it, uvolnitChat = false) }
                 if (vysledok.isNotBlank()) hotovo(vysledok, "") else hotovo(null, e ?: T("prompt_nepodarilo"))
             }
         }.start()
@@ -272,7 +276,12 @@ object ChatJadro {
         upravaObrazka(text)?.let { (seed, zmena) -> uprav(text.trim(), seed, zmena); return }
         val popis = if (obrazok) text.trim() else popisObrazka(text)
         if (popis != null) { nakresli(text.trim(), popis); return }
+        // pamäť a pripomienky odpovedia hneď, model netreba
+        if (!generuje) (Pamat.prikaz(text) ?: (if (nastavenia.nastroje) Nastroje.priamaOdpoved(text) else null))?.let { o ->
+            spravy += Sprava("user", text.trim()); spravy += Sprava("assistant", o); ulozChat(); Hlas.poOdpovedi(o); return
+        }
         if (generuje || stav != StavModelu.PRIPRAVENY) return
+        Pamat.vsimniSi(text)
         spravy += Sprava("user", text.trim()).apply { kontext = Dokumenty.kontextPreOtazku(text, nastavenia.kontext) }
         generuj()
     }
@@ -425,21 +434,34 @@ object ChatJadro {
         if (spravy.lastOrNull()?.rola == "user") generuj()
     }
 
+    /** nástroje (čas, výpočet, počasie, web): výsledok sa pridá k poslednej otázke; beží mimo hlavného vlákna */
+    private fun pridajNastroje(otazka: String?, odpoved: Sprava, historia: MutableList<Pair<String, String>>) {
+        if (otazka == null || !nastavenia.nastroje || historia.isEmpty()) return
+        Nastroje.stav(otazka)?.let { s -> Platforma.naHlavnom { if (odpoved.text.isEmpty()) odpoved.text = s } }
+        val k = runCatching { Nastroje.kontext(otazka, nastavenia.nastrojeWeb) }.getOrNull()
+        val cakaj = java.util.concurrent.CountDownLatch(1)
+        Platforma.naHlavnom { odpoved.text = ""; cakaj.countDown() }
+        cakaj.await(2, java.util.concurrent.TimeUnit.SECONDS)
+        if (k != null) { val (r, q) = historia.last(); historia[historia.lastIndex] = r to (k + "\n\n" + T("nastroj_otazka") + " " + q) }
+    }
+
     private fun generuj() {
         val bez = spravy.filter { !it.jeObrazkova }
         // úryvky z dokumentu len pri poslednej otázke (staršie by zbytočne zaberali pamäť)
         val historia = bez.mapIndexed { i, it -> it.rola to (if (i == bez.lastIndex && it.kontext != null) it.kontext + "\n\n" + T("dok_otazka") + " " + it.text else it.text) }.toMutableList()
-        val sys = nastavenia.systemSJazykom()
+        val sys = listOf(nastavenia.systemSJazykom(), Pamat.prompt()).filter { it.isNotEmpty() }.joinToString("\n\n")
+        val otazka = bez.lastOrNull()?.takeIf { it.rola == "user" }?.text
         val odpoved = Sprava("assistant", ""); spravy += odpoved
         generuje = true; tokenovZaSekundu = 0f
         val maxTok = nastavenia.maxTokenov
         if (nastavenia.vzdialene) {
             zastavitVzdialene = false
             val adr = nastavenia.vzdialenaAdresa; val pin = nastavenia.vzdialenyPin
-            val zoznam = (if (sys.isNotEmpty()) listOf("system" to sys) else emptyList()) + historia
+            val zoznam = { (if (sys.isNotEmpty()) listOf("system" to sys) else emptyList()) + historia }
             Thread {
+                pridajNastroje(otazka, odpoved, historia)
                 val zaciatok = System.nanoTime(); var kusov = 0
-                val e = Klient.chat(adr, pin, zoznam, maxTok) { t ->
+                val e = Klient.chat(adr, pin, zoznam(), maxTok) { t ->
                     kusov++
                     Platforma.naHlavnom {
                         odpoved.text += t
@@ -458,6 +480,7 @@ object ChatJadro {
             return
         }
         vlakno.execute {
+            pridajNastroje(otazka, odpoved, historia)
             nastavLoryChatu(h)
             val zaciatok = System.nanoTime(); var tokenov = 0
             var vysledok: Int

@@ -2,10 +2,8 @@ name: Test – 3D model (TripoSR)
 
 # Overí rovnaký postup, aký robí appka: Python → balíky → TripoSR → váhy → 3D model z obrázka
 on:
+  # len ručne (Actions → Run workflow), aby testy nemíňali minúty
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['linux/src/main/resources/model3d/**', '.github/workflows/test-3d.yml']
 
 jobs:
   test:

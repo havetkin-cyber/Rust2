@@ -2473,7 +2473,8 @@ private fun LoraKatalogSekcia(kat: String, pridana: (File) -> Unit) {
             if (filtr.isEmpty() && !nacitava) Text(T("lkat_prazdne"), color = Farby.tlmene, fontSize = 13.sp)
             filtr.take(ukaz).forEach { p ->
                 val mam = remember(p, verzia, Lory.verzia) { LoraKatalog.mam(kat, p) }
-                Column(Modifier.padding(top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Farby.plocha2).padding(horizontal = 10.dp, vertical = 6.dp)) {
+                var info by remember(p.repo) { mutableStateOf(false) }
+                Column(Modifier.padding(top = 6.dp).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Farby.plocha2).clickable { info = !info }.padding(horizontal = 10.dp, vertical = 6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(p.meno, color = Farby.text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -2496,11 +2497,28 @@ private fun LoraKatalogSekcia(kat: String, pridana: (File) -> Unit) {
                             }, enabled = stahuje == null) { Icon(Icons.Default.Download, T("stiahnut"), tint = Farby.ruzova) }
                         }
                     }
+                    if (info) LoraInfoBlok(p.repo)
                 }
             }
             if (filtr.size > ukaz) TextButton(onClick = { ukaz += 40 }) { Text(T("lkat_dalsie", filtr.size - ukaz), color = Farby.ruzova) }
         }
     }
+}
+
+/** krátke info o LoRA (po kliknutí v katalógu) – v jazyku appky */
+@Composable
+private fun LoraInfoBlok(repo: String) {
+    val en = T.anglicky
+    var text by remember(repo, en) { mutableStateOf<String?>(null) }
+    LaunchedEffect(repo, en) {
+        thread {
+            val r = runCatching { LoraInfo.info(repo) }.getOrElse { T("linfo_chyba") }
+            Platforma.naHlavnom { text = r }
+        }
+    }
+    val t = text
+    if (t == null) Text(T("linfo_nacitavam"), color = Farby.tlmene, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 2.dp))
+    else Text(t, color = Farby.text, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 4.dp, bottom = 4.dp))
 }
 
 @Composable

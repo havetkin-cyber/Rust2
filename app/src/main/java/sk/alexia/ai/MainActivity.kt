@@ -2028,6 +2028,22 @@ private data class LoraPolozka(val repo: String, val stiahnutia: Int, val paci: 
 }
 private data class MojaLora(val meno: String, val zapnuta: Boolean, val sila: Float, val mb: Long)
 
+/** krátke info o LoRA (po kliknutí v katalógu) – v jazyku appky */
+@Composable
+private fun LoraInfoBlok(repo: String) {
+    val en = T.anglicky
+    var text by remember(repo, en) { mutableStateOf<String?>(null) }
+    LaunchedEffect(repo, en) {
+        thread {
+            val r = runCatching { LoraInfo.info(repo) }.getOrElse { T("linfo_chyba") }
+            Platforma.naHlavnom { text = r }
+        }
+    }
+    val t = text
+    if (t == null) Text(T("linfo_nacitavam"), color = Farby.tlmene, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp, bottom = 2.dp))
+    else Text(t, color = Farby.text, fontSize = 12.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 4.dp, bottom = 4.dp))
+}
+
 @Composable
 private fun LoraObrazovka(spat: () -> Unit) {
     var kat by remember { mutableStateOf("obrazky") }
@@ -2198,8 +2214,9 @@ private fun LoraObrazovka(spat: () -> Unit) {
                 }
                 items(filtr.take(ukaz), key = { "k_" + it.repo }) { p ->
                     val ctx = LocalContext.current
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Farby.plocha2).padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
+                    var info by remember(p.repo) { mutableStateOf(false) }
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Farby.plocha2).clickable { info = !info }.padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 6.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(p.meno, color = Farby.text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text("${p.autor} · ⬇ ${p.stiahnutia} · ♥ ${p.paci}", color = Farby.tlmene, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -2212,6 +2229,8 @@ private fun LoraObrazovka(spat: () -> Unit) {
                             stahuje == p.repo -> CircularProgressIndicator(progress = { priebeh }, modifier = Modifier.padding(horizontal = 10.dp).size(26.dp), color = Farby.ruzova, strokeWidth = 3.dp)
                             else -> IconButton(onClick = { stiahni(p) }, enabled = stahuje == null) { Icon(Icons.Default.Download, T("lkat_stiahnut"), tint = Farby.ruzova) }
                         }
+                    }
+                    if (info) Box(Modifier.padding(end = 8.dp)) { Column { LoraInfoBlok(p.repo) } }
                     }
                 }
                 if (filtr.size > ukaz) item { TextButton(onClick = { ukaz += 40 }) { Text(T("lkat_dalsie", filtr.size - ukaz), color = Farby.ruzova) } }

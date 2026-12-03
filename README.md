@@ -13,6 +13,8 @@ Mobil (Android), Linux / SteamOS (Legion Go S, Steam Deck) a Windows PC.
 
 > Pozor: tlačidlo **Code → Download ZIP** na GitHube sťahuje zdrojový kód, nie hotovú appku.
 
+> 📖 **[Všetky príkazy a návod (PRIKAZY.md)](https://github.com/havetkin-cyber/alexia-ai-releas/blob/main/PRIKAZY.md)** – kalendár, pripomienky, pamäť, obrázky, videá, ovládanie.
+
 ## Čo appka vie
 
 ✅ = mobil (Android) · 🖥 = Linux / SteamOS a Windows

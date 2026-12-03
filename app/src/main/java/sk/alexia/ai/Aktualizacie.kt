@@ -17,8 +17,8 @@ import kotlin.concurrent.thread
  * APK sa stiahne priamo v appke a nainštaluje cez PackageInstaller (aktualizácia priamo, bez prehliadača).
  */
 object Aktualizacie {
-    private const val API = "https://api.github.com/repos/havetkin-cyber/rust2/releases/latest"
-    const val APK = "https://github.com/havetkin-cyber/rust2/releases/latest/download/AlexiaAI.apk"
+    private const val API = "https://api.github.com/repos/havetkin-cyber/alexia-ai-releas/releases/latest"
+    const val APK = "https://github.com/havetkin-cyber/alexia-ai-releas/releases/latest/download/AlexiaAI.apk"
 
     var novaVerzia by mutableStateOf<String?>(null)
     private var skontrolovane = false

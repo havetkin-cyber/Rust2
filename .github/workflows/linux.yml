@@ -1,8 +1,6 @@
 name: Alexia AI – Linux / SteamOS
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

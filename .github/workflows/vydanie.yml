@@ -1,0 +1,15 @@
+name: Alexia AI – spustiť vydanie
+
+# Kód je súkromný; Android, Windows aj Linux sa zostavia a vydajú vo verejnom repe alexia-ai-releas.
+on:
+  push:
+    branches: [main]
+
+jobs:
+  vydaj:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Spustiť zostavenie v alexia-ai-releas
+        env:
+          GH_TOKEN: ${{ secrets.VYDANIE_TOKEN }}
+        run: gh api repos/havetkin-cyber/alexia-ai-releas/dispatches -f event_type=zdroj -f "client_payload[sha]=$GITHUB_SHA"

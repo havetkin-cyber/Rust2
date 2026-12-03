@@ -7,9 +7,9 @@ Mobil (Android), Linux / SteamOS (Legion Go S, Steam Deck) a Windows PC.
 
 | Zariadenie | Súbor |
 |---|---|
-| Android | [AlexiaAI.apk](https://github.com/havetkin-cyber/rust2/releases/latest/download/AlexiaAI.apk) |
-| Linux / SteamOS (x86_64, Vulkan) | [AlexiaAI-x86_64.AppImage](https://github.com/havetkin-cyber/rust2/releases/latest/download/AlexiaAI-x86_64.AppImage) (alebo [ZIP](https://github.com/havetkin-cyber/rust2/releases/latest/download/AlexiaAI-Linux.zip)) |
-| Windows 10/11 (x64, Vulkan) | [AlexiaAI-Windows.zip](https://github.com/havetkin-cyber/rust2/releases/latest/download/AlexiaAI-Windows.zip) |
+| Android | [AlexiaAI.apk](https://github.com/havetkin-cyber/alexia-ai-releas/releases/latest/download/AlexiaAI.apk) |
+| Linux / SteamOS (x86_64, Vulkan) | [AlexiaAI-x86_64.AppImage](https://github.com/havetkin-cyber/alexia-ai-releas/releases/latest/download/AlexiaAI-x86_64.AppImage) (alebo [ZIP](https://github.com/havetkin-cyber/alexia-ai-releas/releases/latest/download/AlexiaAI-Linux.zip)) |
+| Windows 10/11 (x64, Vulkan) | [AlexiaAI-Windows.zip](https://github.com/havetkin-cyber/alexia-ai-releas/releases/latest/download/AlexiaAI-Windows.zip) |
 
 > Pozor: tlačidlo **Code → Download ZIP** na GitHube sťahuje zdrojový kód, nie hotovú appku.
 
@@ -156,7 +156,7 @@ Mobil nemá prístup k tvojim súborom – fotky vyberáš cez systémový výbe
 V Desktop Mode otvor **Konsole**, vlož tento riadok (Ctrl+Shift+V) a stlač Enter:
 
 ```bash
-cd ~ && curl -L -o AlexiaAI.AppImage https://github.com/havetkin-cyber/rust2/releases/latest/download/AlexiaAI-x86_64.AppImage && chmod +x AlexiaAI.AppImage && ./AlexiaAI.AppImage
+cd ~ && curl -L -o AlexiaAI.AppImage https://github.com/havetkin-cyber/alexia-ai-releas/releases/latest/download/AlexiaAI-x86_64.AppImage && chmod +x AlexiaAI.AppImage && ./AlexiaAI.AppImage
 ```
 
 Stiahne appku do domovského priečinka, povolí jej spustenie a spustí ju. Pri prvom spustení sa Alexia AI
@@ -167,13 +167,13 @@ Ak by appka nešla spustiť, chyba je v `~/.local/share/AlexiaAI/posledne-spuste
 
 ## Inštalácia na Windows
 
-Stiahni [AlexiaAI-Windows.zip](https://github.com/havetkin-cyber/rust2/releases/latest/download/AlexiaAI-Windows.zip), rozbaľ ho
+Stiahni [AlexiaAI-Windows.zip](https://github.com/havetkin-cyber/alexia-ai-releas/releases/latest/download/AlexiaAI-Windows.zip), rozbaľ ho
 a spusti `AlexiaAI.exe`. Modely a nastavenia sú v `%LOCALAPPDATA%\AlexiaAI`, tvoje výtvory v `Dokumenty\Alexia AI`.
 Ďalšie aktualizácie si appka stiahne a nainštaluje sama.
 Ak Windows pri prvom spustení zobrazí *Windows ochránil váš počítač*, klikni *Ďalšie informácie → Spustiť aj tak* (appka nie je podpísaná certifikátom).
 
 ## Inštalácia na Android
 
-Stiahni [AlexiaAI.apk](https://github.com/havetkin-cyber/rust2/releases/latest/download/AlexiaAI.apk) a otvor ho.
+Stiahni [AlexiaAI.apk](https://github.com/havetkin-cyber/alexia-ai-releas/releases/latest/download/AlexiaAI.apk) a otvor ho.
 Nové verzie si appka stiahne a nainštaluje sama. Do mobilu sa hodia modely 0.5B–4B v kvantizácii Q4_0 alebo Q4_K_M –
 väčšie modely použi cez *Prepojenie zariadení*.

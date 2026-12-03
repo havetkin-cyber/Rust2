@@ -15,7 +15,7 @@ import kotlin.system.exitProcess
  */
 object Aktualizacie {
     /** stály kanál (vydanie „aktualizacie“) – Windows a Linux sa tam nahrávajú vždy, nezávisle od vydaní APK */
-    private const val BASE = "https://github.com/havetkin-cyber/Rust2/releases/download/aktualizacie/"
+    private const val BASE = "https://github.com/havetkin-cyber/alexia-ai-releas/releases/download/aktualizacie/"
     private val appImage: String? = System.getenv("APPIMAGE")?.takeIf { it.isNotBlank() && File(it).exists() }
     val mojaVerzia: String = System.getProperty("jpackage.app-version") ?: "0"
 

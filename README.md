@@ -32,6 +32,10 @@ Všetky obrazovky sú **rozbaľovacie** ako otázky a odpovede: vidno len nadpis
   **hľadanie** („vyhľadaj na internete …“ – Wikipédia) a **pripomienky** („pripomeň mi o 20 minút čaj“, „zajtra o 8:00 lieky“).
   Pripomienka príde ako upozornenie – v mobile aj pri zavretej appke a po reštarte, na PC oznámenie + Alexia ju povie nahlas.
   Na internet ide len počasie / hľadanie a len keď sa naň výslovne opýtaš; vypína sa v *Nastavenia → Nástroje v chate*.
+- ✅🖥 **Kalendár z chatu** – `/zapis 18.12.2026 doktor o 8:00`, `/zapis v piatok o 18 doktor NZ`, `/zapis zajtra porada` (bez času = celý deň),
+  `/zmena doktor na 19.12. o 9:00` (aj len čas alebo nový názov), `/zrus doktor`, `/kalendar` (plán na 14 dní).
+  V mobile sa zápis uloží priamo do **systémového kalendára** (Google Kalendár…) a ten pripomenie hodinu vopred;
+  na PC sa otvorí v kalendári počítača ako súbor .ics (Outlook, Kalendár Windows, Thunderbird…) a Alexia pripomenie sama.
 - ✅🖥 **Pamäť Alexie** – pamätá si ťa naprieč chatmi: „zapamätaj si, že …“, „zabudni na …“, „čo o mne vieš?“; sama si všimne
   meno, bydlisko (použije ho pri počasí), vek a prácu. Šifrovane, len v tvojom zariadení; zoznam a mazanie v *Nastavenia → Pamäť Alexie*.
 - ✅ **Rýchlejší chat v mobile** – Flash Attention a 8-bitová pamäť rozhovoru (polovičná RAM, rýchlejšie dlhé rozhovory),

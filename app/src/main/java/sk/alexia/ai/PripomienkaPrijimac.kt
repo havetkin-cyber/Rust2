@@ -18,6 +18,7 @@ class PripomienkaPrijimac : BroadcastReceiver() {
         if (i.action == Intent.ACTION_BOOT_COMPLETED) { nastav(c); Pripomienky.obnov(); return }
         val text = i.getStringExtra("text") ?: return
         val cas = i.getLongExtra("cas", 0L)
+        if (cas != 0L && Pripomienky.zoznam().none { it.first == cas }) return   // zrušená alebo zmenená cez /zrus, /zmena
         val nm = c.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(KANAL, T("pripomienka_nadpis"), NotificationManager.IMPORTANCE_HIGH))
         val otvor = PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)

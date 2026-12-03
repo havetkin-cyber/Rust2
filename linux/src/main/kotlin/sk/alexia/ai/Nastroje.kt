@@ -47,26 +47,20 @@ object Nastroje {
 
     /** „o 10 minút zavolať mame“, „o 18:30 lieky“, „zajtra o 8 budík“ → (čas, čo) */
     private fun casPripomienky(s: String): Pair<LocalDateTime, String>? {
-        var zvysok = s.trim()
-        var datum = LocalDate.now()
-        Regex("\\b(zajtra|tomorrow)\\b", RegexOption.IGNORE_CASE).find(zvysok)?.let { datum = datum.plusDays(1); zvysok = zvysok.removeRange(it.range) }
-        Regex("\\b(pozajtra)\\b", RegexOption.IGNORE_CASE).find(zvysok)?.let { datum = LocalDate.now().plusDays(2); zvysok = zvysok.removeRange(it.range) }
+        val zvysok = s.trim()
         // relatívne: o 10 minút / za 2 hodiny / in 5 minutes
-        Regex("\\b(?:o|za|in)\\s+(\\d+(?:[.,]\\d+)?)\\s*(sek\\w*|s\\b|min\\w*|m\\b|hod\\w*|h\\b|hour\\w*|second\\w*)", RegexOption.IGNORE_CASE).find(zvysok)?.let { r ->
+        Regex("\\b(?:o|za|in)\\s+(\\d+(?:[.,]\\d+)?)\\s*(sek\\w*|s\\b|min\\w*|m\\b|hod\\w*|h\\b|hour\\w*|second\\w*)",RegexOption.IGNORE_CASE).find(zvysok)?.let { r ->
             val n = r.groupValues[1].replace(',', '.').toDouble()
             val j = r.groupValues[2].lowercase()
             val sekund = when { j.startsWith("s") -> n; j.startsWith("h") -> n * 3600; else -> n * 60 }.toLong()
             return LocalDateTime.now().plusSeconds(sekund) to cisti(zvysok.removeRange(r.range))
         }
-        // presný čas: o 18:30 / o 7.15 / o 8 / at 9
-        Regex("\\b(?:o|at|na)\\s+(\\d{1,2})(?:[:.](\\d{2}))?\\s*(?:hod\\w*|h\\b)?", RegexOption.IGNORE_CASE).find(zvysok)?.let { r ->
-            val hod = r.groupValues[1].toInt(); val min = r.groupValues[2].toIntOrNull() ?: 0
-            if (hod > 23 || min > 59) return null
-            var kedy = LocalDateTime.of(datum, LocalTime.of(hod, min))
-            if (kedy.isBefore(LocalDateTime.now()) && datum == LocalDate.now()) kedy = kedy.plusDays(1)
-            return kedy to cisti(zvysok.removeRange(r.range))
-        }
-        return null
+        // dátum a čas: „zajtra o 8“, „v piatok o 18 doktor“, „18.12. o 9:30“ (dátum bez času = 9:00)
+        val (d, c, co) = Kalendar.datumACas(zvysok)
+        if (d == null && c == null) return null
+        var kedy = LocalDateTime.of(d ?: LocalDate.now(), c ?: LocalTime.of(9, 0))
+        if (d == null && kedy.isBefore(LocalDateTime.now())) kedy = kedy.plusDays(1)
+        return kedy to cisti(co)
     }
 
     private fun cisti(s: String) = s.replace(Regex("^\\s*(?:,|že|aby|to|na|nech|:)\\s+", RegexOption.IGNORE_CASE), "")

@@ -193,6 +193,10 @@ object ChatJadro {
 
     fun posli(text: String, obrazok: Boolean = false) {
         if (text.isBlank()) return
+        // kalendár: /zapis, /zmena, /zrus, /kalendar – odpovie hneď, model netreba
+        if (!obrazok && !generuje) Kalendar.prikaz(text)?.let { o ->
+            spravy += Sprava("user", text.trim()); spravy += Sprava("assistant", o); ulozChat(); Hlas.poOdpovedi(o); return
+        }
         if (!obrazok) spojenieObrazkov(text)?.let { (a, b, p) -> uprav(text.trim(), a, p.ifBlank { "-" }, spoj = b); return }
         if (!obrazok) upravaObrazka(text)?.let { (seed, zmena) -> uprav(text.trim(), seed, zmena); return }
         val popis = if (obrazok) text.trim() else popisObrazka(text)

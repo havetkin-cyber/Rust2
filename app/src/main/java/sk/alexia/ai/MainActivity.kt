@@ -71,9 +71,17 @@ class MainActivity : ComponentActivity() {
         val planovac = Nastroje.naplanuj
         Nastroje.naplanuj = { c, t -> aktivita.get()?.let { a -> runCatching { PripomienkaPrijimac.povolenie(a) } }; planovac?.invoke(c, t) }
         Pripomienky.obnov()
+        KalendarAndroid.nastav(this)
         ObrazkyJadro.init(this)
         Aktualizacie.skontroluj(this)
         setContent { AlexiaTema { Appka() } }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == KalendarAndroid.KOD_POVOLENIA)
+            KalendarAndroid.povolenieVysledok(grantResults.isNotEmpty() && grantResults.all { it == android.content.pm.PackageManager.PERMISSION_GRANTED })
     }
 }
 

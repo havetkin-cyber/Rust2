@@ -88,6 +88,7 @@ fun main(args: Array<String>) {
     spustiLog()
     ChatJadro.init()
     PripomienkyPC.nastav()
+    KalendarPC.nastav()
     ObrazkyJadro.init()
     Aktualizacie.skontrolujPripravenu()
     Aktualizacie.skontroluj()

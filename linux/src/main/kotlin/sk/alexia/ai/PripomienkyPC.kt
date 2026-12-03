@@ -20,6 +20,8 @@ object PripomienkyPC {
     @Synchronized private fun naplanuj(cas: Long, text: String, povodny: Long = cas) {
         if (!naplanovane.add(povodny)) return
         casovac.schedule(java.util.Date(cas)) {
+            synchronized(this@PripomienkyPC) { naplanovane.remove(povodny) }
+            if (Pripomienky.zoznam().none { it.first == povodny }) return@schedule   // zrušená / zmenená cez /zrus, /zmena
             Pripomienky.odstran(povodny)
             ukaz(text)
         }
